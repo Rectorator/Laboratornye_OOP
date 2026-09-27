@@ -93,5 +93,8 @@ int main(int argc, char** argv) {
         }
     }
 
+    AppManager app(params);
+    app.run();
+
     return 0;
 }
