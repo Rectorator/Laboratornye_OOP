@@ -2,11 +2,8 @@
 #include <string>
 #include <cctype>
 
-struct Params {
-    int  speed  = 15;
-    int  length = 15;
-    bool epilepsy = false;
-};
+#include "console.h"
+#include "app_manager.h"
 
 static bool parseIntInRange(const std::string& s, int lo, int hi, int& out) {
     if (s.empty()) return false;
