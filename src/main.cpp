@@ -32,6 +32,13 @@ static Params readParamsInteractively() {
     std::string line;
 
     while (true) {
+        std::cout << "Введите частоту появления линий (1-30, линий/сек): ";
+        std::getline(std::cin, line);
+        if (parseIntInRange(line, 1, 30, p.freq)) break;
+        std::cout << "Некорректное значение. Допустимый диапазон: 1-30.\n";
+    }
+
+    while (true) {
         std::cout << "Введите скорость линии (1-30, симв/сек): ";
         std::getline(std::cin, line);
         if (parseIntInRange(line, 1, 30, p.speed)) break;
@@ -53,10 +60,11 @@ static Params readParamsInteractively() {
 }
 
 static bool readParamsFromCli(int argc, char** argv, Params& p) {
-    if (argc != 4) return false;
-    if (!parseIntInRange(argv[1], 1, 30, p.speed))  return false;
-    if (!parseIntInRange(argv[2], 1, 30, p.length)) return false;
-    if (!parseEpilepsyFlag(argv[3], p.epilepsy))    return false;
+    if (argc != 5) return false;
+    if (!parseIntInRange(argv[1], 1, 30, p.freq))   return false;
+    if (!parseIntInRange(argv[2], 1, 30, p.speed))  return false;
+    if (!parseIntInRange(argv[3], 1, 30, p.length)) return false;
+    if (!parseEpilepsyFlag(argv[4], p.epilepsy))    return false;
     return true;
 }
 
@@ -65,14 +73,14 @@ static void printHelp(const char* progName) {
         "Matrix - лабораторная работа по ООП\n\n"
         "Использование:\n"
         "  " << progName << "                    запуск в диалоговом режиме\n"
-        "  " << progName << " <скорость> <длина> <Y|N>   запуск в режиме CLI\n"
+        "  " << progName << " <частота линий> <скорость> <длина> <Y|N>   запуск в режиме CLI\n"
         "  " << progName << " --help | /?         вывод этой справки\n\n"
         "Параметры:\n"
         "  скорость   целое число 1..30   - скорость линии (симв/сек)\n"
         "  длина      целое число 1..30   - длина линии (символов)\n"
         "  Y|N                            - режим эпилепсии (вкл/выкл)\n\n"
         "Пример:\n"
-        "  " << progName << " 23 8 Y\n";
+        "  " << progName << " 3 23 8 Y\n";
 }
 
 
