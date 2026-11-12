@@ -2,7 +2,7 @@ CXX      = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -O2
 TARGET   = matrix
 
-SRCS     = src/main.cpp src/console.cpp src/app_manager.cpp src/line.cpp
+SRCS     = src/main.cpp src/console.cpp src/app_manager.cpp src/line.cpp src/explosion.cpp
 OBJS     = $(SRCS:.cpp=.o)
 
 all: $(TARGET)
@@ -17,4 +17,3 @@ clean:
 	rm -f $(OBJS) $(TARGET)
 
 .PHONY: all clean
-
