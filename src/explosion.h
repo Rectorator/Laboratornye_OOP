@@ -2,8 +2,8 @@
 #define EXPLOSION_H
 
 #include <utility>
-#include <vector>
 
+#include "array_list.h"
 #include "figure.h"
 
 class Explosion : public Figure {
@@ -27,7 +27,7 @@ private:
     int currentRadius_;
     int elapsedMs_;
     bool finished_;
-    std::vector<std::pair<int, int>> points_;
+    ArrayList<std::pair<int, int>> points_;
 
     void buildRing();
     void addPoint(int x, int y);

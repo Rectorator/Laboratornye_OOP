@@ -33,13 +33,17 @@ void Explosion::advance(int elapsedMs) {
 bool Explosion::isFinished() const { return finished_; }
 
 void Explosion::draw() const {
-    for (const auto& point : points_) {
+    for (std::size_t i = 0; i < points_.size(); ++i) {
+        const auto& point = points_.at(i);
         Console::putChar(point.first, point.second, '*', Console::randomBrightColor());
     }
 }
 
 void Explosion::erase() const {
-    for (const auto& point : points_) Console::eraseChar(point.first, point.second);
+    for (std::size_t i = 0; i < points_.size(); ++i) {
+        const auto& point = points_.at(i);
+        Console::eraseChar(point.first, point.second);
+    }
 }
 
 void Explosion::buildRing() {
@@ -58,6 +62,6 @@ void Explosion::buildRing() {
 
 void Explosion::addPoint(int x, int y) {
     if (x >= 0 && x < boardWidth_ && y >= 0 && y < boardHeight_) {
-        points_.emplace_back(x, y);
+        points_.append({x, y});
     }
 }

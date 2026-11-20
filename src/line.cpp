@@ -11,32 +11,30 @@ Line::Line(int length, int boardWidth, int boardHeight, bool epilepsy)
 
 Line::~Line() {
     erase();
-    for (Symbol* symbol : body_) delete symbol;
 }
 
 bool Line::isFinished() const { return finished_; }
 
 void Line::draw() const {
-    for (const Symbol* symbol : body_) symbol->draw();
+    for (std::size_t i = 0; i < body_.size(); ++i) body_.at(i)->draw();
 }
 
 void Line::erase() const {
-    for (const Symbol* symbol : body_) symbol->erase();
+    for (std::size_t i = 0; i < body_.size(); ++i) body_.at(i)->erase();
 }
 
 void Line::eraseTail() {
     if (body_.empty()) return;
-    Symbol* tail = body_.back();
-    tail->erase();
-    delete tail;
-    body_.pop_back();
+    const std::size_t tailIndex = body_.size() - 1;
+    body_.at(tailIndex)->erase();
+    body_.remove(tailIndex);
 }
 
 bool Line::explode(int& x, int& y) {
     if (finished_ || body_.empty()) return false;
 
-    x = body_.front()->x();
-    y = body_.front()->y();
+    x = body_.at(0)->x();
+    y = body_.at(0)->y();
     --length_;
     while (static_cast<int>(body_.size()) > length_) eraseTail();
     if (length_ == 0) finished_ = true;
@@ -56,9 +54,8 @@ void Line::advance() {
         int x, y;
         coordsFor(headPos, step_, x, y);
         if (x >= 0 && x < boardWidth_ && y >= 0 && y < boardHeight_) {
-            Symbol* symbol = new Symbol(x, y, randomGlyph(), colorCode_);
-            body_.insert(body_.begin(), symbol);
-            symbol->draw();
+            body_.insert(0, std::make_unique<Symbol>(x, y, randomGlyph(), colorCode_));
+            body_.at(0)->draw();
         }
     }
 

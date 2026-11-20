@@ -1,19 +1,27 @@
-#include <algorithm>
 #include <cstdlib>
 #include <memory>
-#include <vector>
 
 #include "app_manager.h"
+#include "array_list.h"
 #include "console.h"
 #include "explosion.h"
 #include "line.h"
+#include "linked_list.h"
 
 
-std::vector<int> generateOffsets(int count) {
-    std::vector<int> offsets(count);
-    for (int& offset : offsets) offset = std::rand() % 1000;
-    std::sort(offsets.begin(), offsets.end());
-    return offsets;
+void generateOffsets(int count, ArrayList<int>& offsets) {
+    offsets.clear();
+    for (int i = 0; i < count; ++i) offsets.append(std::rand() % 1000);
+
+    for (std::size_t i = 1; i < offsets.size(); ++i) {
+        const int value = offsets.at(i);
+        std::size_t position = i;
+        while (position > 0 && offsets.at(position - 1) > value) {
+            offsets.at(position) = offsets.at(position - 1);
+            --position;
+        }
+        offsets.at(position) = value;
+    }
 }
 
 int randomRadius(int minimum, int maximum) {
@@ -21,14 +29,16 @@ int randomRadius(int minimum, int maximum) {
 }
 
 template <typename T>
-void eraseFinished(std::vector<std::unique_ptr<T>>& figures) {
-    auto it = figures.begin();
-    while (it != figures.end()) {
-        if ((*it)->isFinished()) {
-            it = figures.erase(it);
+void eraseFinished(List<std::unique_ptr<T>>& figures) {
+    std::size_t index = 0;
+    while (index < figures.size()) {
+        if (figures.at(index)->isFinished()) {
+            figures.remove(index);
         } else {
-            ++it;}
-}}
+            ++index;
+        }
+    }
+}
 
 
 AppManager::AppManager(const Params& params) : params_(params) {}
@@ -43,39 +53,41 @@ void AppManager::run() {
 
     bool exitRequested = false;
     while (!exitRequested) {
-        const std::vector<int> offsets = generateOffsets(params_.freq);
+        ArrayList<int> offsets;
+        generateOffsets(params_.freq, offsets);
         std::size_t nextSpawn = 0;
         int elapsedMs = 0;
         int lineElapsedMs = lineStepMs;
-        std::vector<std::unique_ptr<Line>> activeLines;
-        std::vector<std::unique_ptr<Explosion>> activeExplosions;
+        LinkedList<std::unique_ptr<Line>> activeLines;
+        ArrayList<std::unique_ptr<Explosion>> activeExplosions;
 
         while (true) {
-            while (nextSpawn < offsets.size() && elapsedMs >= offsets[nextSpawn]) {
-                activeLines.push_back(std::make_unique<Line>(
+            while (nextSpawn < offsets.size() && elapsedMs >= offsets.at(nextSpawn)) {
+                activeLines.append(std::make_unique<Line>(
                     params_.length, width, height, params_.epilepsy));
                 ++nextSpawn;
             }
 
             while (lineElapsedMs >= lineStepMs) {
                 lineElapsedMs -= lineStepMs;
-                for (const std::unique_ptr<Line>& line : activeLines) {
+                for (std::size_t i = 0; i < activeLines.size(); ++i) {
+                    Line& line = *activeLines.at(i);
                     int x = 0;
                     int y = 0;
                     if (std::rand() % 1000 < params_.explosionProbability &&
-                        line->explode(x, y)) {
-                        activeExplosions.push_back(std::make_unique<Explosion>(
+                        line.explode(x, y)) {
+                        activeExplosions.append(std::make_unique<Explosion>(
                             x, y,
                             randomRadius(params_.minExplosionRadius, params_.maxExplosionRadius),
                             width, height));
                     }
-                    line->advance();
+                    line.advance();
                 }
                 eraseFinished(activeLines);
             }
 
-            for (const std::unique_ptr<Explosion>& explosion : activeExplosions) {
-                explosion->advance(frameMs);
+            for (std::size_t i = 0; i < activeExplosions.size(); ++i) {
+                activeExplosions.at(i)->advance(frameMs);
             }
             eraseFinished(activeExplosions);
 

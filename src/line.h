@@ -1,9 +1,10 @@
 #ifndef LINE_H
 #define LINE_H
 
-#include <vector>
+#include <memory>
 
 #include "figure.h"
+#include "linked_list.h"
 
 class Symbol {
 public:
@@ -39,7 +40,7 @@ private:
     int wholeLength_;
     bool finished_;
     int colorCode_;
-    std::vector<Symbol*> body_;
+    LinkedList<std::unique_ptr<Symbol>> body_;
 
     void eraseTail();
     int headPositionAt(int step) const;
